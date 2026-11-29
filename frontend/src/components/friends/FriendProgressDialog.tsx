@@ -49,7 +49,7 @@ export function FriendProgressDialog({ friend, onClose }: FriendProgressDialogPr
       }
     };
 
-    loadProgress();
+    void loadProgress();
     return () => controller.abort();
   }, [friend]);
 

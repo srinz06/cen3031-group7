@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, Check, LoaderCircle, Search, UserMinus, UserPlus, Users, X } from "lucide-react";
+import { ArrowLeft, Check, LoaderCircle, Search, TrendingUp, UserMinus, UserPlus, Users, X } from "lucide-react";
 import { GoalSyncBrand } from "@/components/GoalSyncBrand";
+import { FriendProgressDialog } from "@/components/friends/FriendProgressDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +22,7 @@ export function FriendsPage() {
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState("");
   const [removing, setRemoving] = useState<Friend | null>(null);
+  const [viewingProgress, setViewingProgress] = useState<Friend | null>(null);
 
   const loadFriends = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -150,6 +152,7 @@ export function FriendsPage() {
                         {friends.map((friend) => (
                           <li key={friend.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-background/40 px-4 py-3 transition-colors hover:border-primary/30">
                             <div className="min-w-0 flex-1"><p className="break-words text-sm font-medium">{friend.name}</p><p className="break-words text-xs text-muted-foreground">{friend.email}</p></div>
+                            <Button variant="outline" size="sm" aria-label={`View ${friend.name}'s progress`} onClick={() => setViewingProgress(friend)}><TrendingUp aria-hidden="true" /> View progress</Button>
                             <Button variant="destructive" size="sm" disabled={disabled} aria-label={`Remove ${friend.name} as a friend`} onClick={() => { setActionError(""); setRemoving(friend); }}><UserMinus aria-hidden="true" /> Remove</Button>
                           </li>
                         ))}
@@ -200,6 +203,8 @@ export function FriendsPage() {
           </>
         )}
       </div>
+
+      <FriendProgressDialog friend={viewingProgress} onClose={() => setViewingProgress(null)} />
 
       <Dialog open={Boolean(removing)} onOpenChange={(open) => { if (!open && !busy) { setRemoving(null); setActionError(""); } }}>
         <DialogContent showCloseButton={!busy}>

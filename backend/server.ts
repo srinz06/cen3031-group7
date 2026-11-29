@@ -422,6 +422,71 @@ app.delete("/api/friends/:id", async (req: Request<{ id: string }>, res: Respons
   }
 });
 
+// Shows a friend's projects and how many of each project's tasks are done.
+app.get("/api/friends/:id/progress", async (req: Request<{ id: string }>, res: Response) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ message: "Not authenticated" });
+  }
+  if (!UUID_PATTERN.test(req.params.id)) {
+    return res.status(404).json({ message: "Friend not found" });
+  }
+  const userId = req.session.userId;
+  const friendId = req.params.id;
+  try {
+    // Only accepted friends can see each other's progress.
+    const friendship = await db.friendRequest.findFirst({
+      where: {
+        status: "accepted",
+        OR: [
+          { senderId: userId, receiverId: friendId },
+          { senderId: friendId, receiverId: userId },
+        ],
+      },
+    });
+    if (!friendship) {
+      return res.status(404).json({ message: "Friend not found" });
+    }
+
+    const friend = await db.user.findUnique({
+      where: { id: friendId },
+      select: { id: true, name: true, email: true },
+    });
+    if (!friend) {
+      return res.status(404).json({ message: "Friend not found" });
+    }
+
+    const projects = await db.project.findMany({
+      where: { ownerId: friendId },
+      select: {
+        id: true,
+        name: true,
+        goal: true,
+        targetDate: true,
+        tasks: { select: { completedAt: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const projectProgress = projects.map((project) => {
+      const totalTasks = project.tasks.length;
+      const completedTasks = project.tasks.filter((task) => task.completedAt !== null).length;
+      return {
+        id: project.id,
+        name: project.name,
+        goal: project.goal,
+        targetDate: project.targetDate,
+        totalTasks,
+        completedTasks,
+      };
+    });
+
+    return res.status(200).json({ friend, projects: projectProgress });
+  } catch (error) {
+    console.error("Friend progress error:", error);
+    return res.status(500).json({ message: "Unable to load friend progress" });
+  }
+});
+
 app.get("/api/projects", async (req: Request, res: Response) => {
   if (!req.session.userId) {
     return res.status(401).json({

@@ -21,6 +21,7 @@ declare module "express-session" {
 }
 
 export const app = express();
+app.disable("x-powered-by");
 const PORT = 3001;
 
 app.use(
@@ -39,7 +40,7 @@ app.use(
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: false,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
     },
   })

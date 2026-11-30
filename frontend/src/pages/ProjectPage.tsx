@@ -105,7 +105,7 @@ function ProjectWorkspace({ projectId }: { projectId: string | undefined }) {
       }
     };
 
-    loadWorkspace();
+    void loadWorkspace();
     return () => controller.abort();
   }, [projectId, navigate, loadAttempt]);
 

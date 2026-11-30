@@ -132,7 +132,7 @@ export function HomePage() {
       }
     };
 
-    loadUser();
+    void loadUser();
   }, [navigate]);
 
   const handleLogout = async () => {

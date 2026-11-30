@@ -74,7 +74,7 @@ export function AdminPage() {
         setAccess("error");
       }
     };
-    loadUsers();
+    void loadUsers();
     return () => controller.abort();
   }, [navigate, loadAttempt]);
 

@@ -49,7 +49,7 @@ export function CreateProjectPage() {
       }
     };
 
-    checkSession();
+    void checkSession();
 
     return () => controller.abort();
   }, [navigate]);
